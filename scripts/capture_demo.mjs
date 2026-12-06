@@ -56,8 +56,8 @@ fs.mkdirSync(VID_DIR, { recursive: true });
   // Tab 4: Higher or Lower Game (Play 1 real round so reveal state is captured!)
   await page.getByRole("button", { name: /4\. Higher or Lower/i }).click();
   await page.waitForTimeout(2500);
-  await page.getByRole("button", { name: /Higher/i }).click().catch(() => {});
-  await page.waitForTimeout(2200);
+  await page.getByRole("button", { name: "Lower ↓", exact: true }).click().catch(() => {});
+  await page.waitForTimeout(2000);
   await page.screenshot({ path: path.join(SHOT_DIR, "04-higher-lower.png"), fullPage: false });
   console.log("[QA] Captured 04-higher-lower.png");
 

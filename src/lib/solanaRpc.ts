@@ -30,7 +30,6 @@ export const TRACKED_SOLANA_ASSETS: TrackedSplAsset[] = [
   { symbol: "PYTH", name: "Pyth Network", mint: "HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3", decimals: 6, isStable: false, isCoreSol: false },
   { symbol: "JTO", name: "Jito", mint: "jtojtomepa8beP8AuQc6eXt5FriJwfFMwQx2v2f9mCL", decimals: 9, isStable: false, isCoreSol: false },
   { symbol: "POPCAT", name: "Popcat", mint: "7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr", decimals: 9, isStable: false, isCoreSol: false },
-  { symbol: "PENGU", name: "Pudgy Penguins", mint: "2zMMhcVQEXDtdECLnfKXzg3Y6gX7v3a5t6J9W7Dpump", decimals: 6, isStable: false, isCoreSol: false },
   { symbol: "RENDER", name: "Render", mint: "rndrizKT3MK1iimdxRdWabcF7Zg7AR5T4nud4EkHBof", decimals: 8, isStable: false, isCoreSol: false },
   { symbol: "HNT", name: "Helium", mint: "hntyVP6YFm1Hg25TN9WGLqM12b8TQmcknKrdu1oxWux", decimals: 8, isStable: false, isCoreSol: false },
   { symbol: "KMNO", name: "Kamino", mint: "KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS", decimals: 6, isStable: false, isCoreSol: false },
@@ -108,10 +107,14 @@ export async function fetchSolanaWalletHoldings(
   }
 
   // Deterministic SPL ATA lookup in 8-account batches (complies with publicnode <=10 limit!)
-  const atas = TRACKED_SOLANA_ASSETS.map((a) => ({
-    asset: a,
-    ata: getAssociatedTokenAddressSync(new PublicKey(a.mint), owner, true),
-  }));
+  const atas: Array<{ asset: TrackedSplAsset; ata: PublicKey }> = [];
+  for (const a of TRACKED_SOLANA_ASSETS) {
+    try {
+      atas.push({ asset: a, ata: getAssociatedTokenAddressSync(new PublicKey(a.mint), owner, true) });
+    } catch {
+      // Skip malformed mint safely
+    }
+  }
 
   for (let i = 0; i < atas.length; i += 8) {
     const slice = atas.slice(i, i + 8);

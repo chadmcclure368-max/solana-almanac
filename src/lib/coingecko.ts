@@ -242,7 +242,11 @@ export async function fetchTrendingSolanaPools(): Promise<TrendingDexPool[]> {
         relationships?: { base_token?: { data?: { id?: string } }; dex?: { data?: { id?: string } } };
       }>;
     }>(url, 60_000);
-    return (raw?.data || []).slice(0, 10).map((item) => {
+    const SAFE_BLOCK = /penis|p=nis|porn|fuck|nigg|shit|cum|cock|dick/i;
+    return (raw?.data || [])
+      .filter((item) => !SAFE_BLOCK.test(String(item.attributes?.name || "")))
+      .slice(0, 10)
+      .map((item) => {
       const a = item.attributes || {};
       const name = String(a.name || "TOKEN / SOL");
       const baseRel = item.relationships?.base_token?.data?.id || "";
